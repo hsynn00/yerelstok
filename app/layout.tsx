@@ -49,7 +49,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             </Link>
 
             <div className="hidden md:flex items-center text-xs font-semibold text-[#5b6f82]">
-              <span>Sanayi ve Hırdavat Esnafı Canlı Stok Arama Platformu</span>
+              <span>Canlı Stok Arama Platformu</span>
             </div>
 
             {/* SAĞ PROFİL MENÜSÜ & KULLANICI GİRİŞİ */}

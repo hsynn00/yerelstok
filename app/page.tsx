@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import {
   Search,
@@ -9,17 +9,23 @@ import {
   MapPin,
   Navigation,
   Megaphone,
-  ExternalLink,
-  ShieldCheck,
+  ArrowRight,
   Phone,
   MessageSquare,
   HelpCircle,
-  CheckCircle2
+  CheckCircle2,
 } from 'lucide-react';
+import { CAMPAIGN, totalMonths, formatTL, isCampaignRunning } from '../lib/campaign';
 
 export default function HomePage() {
   const [searchQuery, setSearchQuery] = useState('');
   const [questionSent, setQuestionSent] = useState(false);
+  const [campaignVisible, setCampaignVisible] = useState(true);
+
+  // Tarihe göre banner'ı gizle (sunucu çıktısıyla uyumsuzluk olmasın diye useEffect içinde)
+  useEffect(() => {
+    setCampaignVisible(isCampaignRunning());
+  }, []);
 
   // ÖRNEK CANLI STOK VERİLERİ (AÇIK/KAPALI VE TELEFON BİLGİLERİYLE)
   const [searchResults] = useState([
@@ -72,42 +78,83 @@ export default function HomePage() {
             <div className="w-10 h-10 rounded-xl bg-[#fff1e4] text-[#f58220] grid place-items-center mb-3 group-hover:scale-105 transition-transform">
               <Gift className="w-5 h-5" />
             </div>
-            <h2 className="font-bold text-sm text-[#12355b]">Saha Primi Kazan</h2>
-            <p className="text-xs text-[#5b6f82] mt-1">Saha ziyaretlerini tamamlayın, para çekme talebinizi oluşturun.</p>
+            <h2 className="font-bold text-sm text-[#12355b]">Saha Ortağı Ol</h2>
+            <p className="text-xs text-[#5b6f82] mt-1">Referans kodunuzla esnaf getirin, abonelik ödemesi onaylanınca prim kazanın.</p>
           </Link>
         </div>
       </section>
 
-      {/* 2. REKLAM / SPONSOR BANNER PANO */}
-      <section className="bg-gradient-to-r from-[#12355b] to-[#1d4ed8] text-white p-4 sm:p-5 rounded-2xl shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
-          <div className="p-3 bg-white/10 rounded-xl shrink-0">
-            <Megaphone className="w-6 h-6 text-[#f58220]" />
+      {/* 2. KAMPANYA BANNER (kendi kampanyamız, ayarlar lib/campaign.ts içinde) */}
+      {campaignVisible && (
+        <section className="bg-gradient-to-r from-[#12355b] to-[#1d4ed8] text-white p-5 sm:p-6 rounded-2xl shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+          <div className="flex items-start gap-3">
+            <div className="p-3 bg-white/10 rounded-xl shrink-0">
+              <Megaphone className="w-6 h-6 text-[#f58220]" />
+            </div>
+            <div className="space-y-1">
+              <span className="text-[10px] bg-amber-400 text-slate-900 font-extrabold px-2 py-0.5 rounded-md">
+                {CAMPAIGN.badge}
+              </span>
+              <h3 className="font-extrabold text-base sm:text-lg text-white">
+                {totalMonths} ay boyunca toplam {formatTL(CAMPAIGN.totalPrice)} ₺
+              </h3>
+              <p className="text-xs sm:text-sm text-[#dbeafe]">
+                Tek seferlik ödeme, KDV dahil · {CAMPAIGN.paidMonths} ay ücretli + {CAMPAIGN.giftMonths} ay hediye
+              </p>
+              <p className="text-xs text-[#dbeafe]">
+                İlk {CAMPAIGN.quota} esnafa özel · {CAMPAIGN.endDateLabel}&apos;a kadar · {CAMPAIGN.refundDays} gün iade garantisi
+                {CAMPAIGN.showQuotaCounter && CAMPAIGN.remainingQuota !== null && (
+                  <> · <strong>Kalan kontenjan: {CAMPAIGN.remainingQuota}</strong></>
+                )}
+              </p>
+              <p className="text-[11px] text-[#bfdbfe]">
+                Kampanya süresi bitince aylık ücret {formatTL(CAMPAIGN.renewalMonthlyPrice)} ₺&apos;dir (KDV dahil).
+              </p>
+            </div>
           </div>
-          <div>
-            <span className="text-[10px] bg-amber-400 text-slate-900 font-extrabold px-2 py-0.5 rounded-md">SPONSORLU KAMPANYA</span>
-            <h3 className="font-bold text-sm text-white mt-1">Arda Yapı Market · Tüm Cıvata Gruplarında %15 İskonto!</h3>
-            <p className="text-xs text-[#dbeafe]">Kadıköy Sanayi Şubesi teslimatlarında geçerli stok indirimi.</p>
-          </div>
+          <Link
+            href="/esnaf"
+            className="px-5 py-2.5 bg-[#12805c] hover:bg-[#0f6b4d] text-white rounded-xl text-xs sm:text-sm font-bold transition-colors shrink-0 flex items-center gap-1.5"
+          >
+            Esnaf Olarak Katıl <ArrowRight className="w-4 h-4" />
+          </Link>
+        </section>
+      )}
+
+      {/* 3. NASIL ÇALIŞIR */}
+      <section className="max-w-4xl mx-auto space-y-4">
+        <h2 className="text-center font-extrabold text-lg text-[#12355b]">Nasıl Çalışır?</h2>
+        <div className="grid md:grid-cols-3 gap-4">
+          {[
+            { n: 1, title: 'Ürünü arayın', text: 'Aradığınız ürünün adını veya kodunu yazın.' },
+            { n: 2, title: 'Stoğu görün', text: 'Yakınınızdaki dükkanlarda adedi, açık/kapalı durumunu ve mesafeyi görün.' },
+            { n: 3, title: 'Gitmeden ulaşın', text: 'Dükkanı arayın, WhatsApp’tan yazın veya yol tarifi alın.' },
+          ].map((step) => (
+            <div key={step.n} className="bg-white p-5 rounded-2xl border border-[#dfe8f1] shadow-sm text-left">
+              <div className="w-8 h-8 rounded-full bg-[#12355b] text-white grid place-items-center text-sm font-extrabold mb-3">
+                {step.n}
+              </div>
+              <h3 className="font-bold text-sm text-[#12355b]">{step.title}</h3>
+              <p className="text-xs text-[#5b6f82] mt-1">{step.text}</p>
+            </div>
+          ))}
         </div>
-        <a
-          href="https://wa.me/905325551122"
-          target="_blank"
-          rel="noreferrer"
-          className="px-4 py-2 bg-[#12805c] hover:bg-[#0f6b4d] text-white rounded-xl text-xs font-bold transition-colors shrink-0 flex items-center gap-1.5"
-        >
-          Kampanyayı İncele <ExternalLink className="w-3.5 h-3.5" />
-        </a>
+        <p className="text-center text-xs text-[#5b6f82]">
+          Esnaf mısınız?{' '}
+          <Link href="/esnaf" className="font-bold text-[#12805c] hover:underline">
+            Stoğunuzu ekleyin, yakınınızdaki müşteriler sizi bulsun.
+          </Link>
+        </p>
       </section>
 
-      {/* 3. CANLI STOK VE HARİTA ARAMA (DÖNÜŞÜM BUTONLARI EKLENMİŞ HALİ) */}
+      {/* 4. CANLI STOK VE HARİTA ARAMA */}
       <section id="stok-ara" className="bg-white p-5 sm:p-6 rounded-2xl border border-[#dfe8f1] shadow-sm space-y-5">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100 pb-4">
           <div>
             <h2 className="font-extrabold text-lg text-[#12355b] flex items-center gap-2">
               <MapPin className="w-5 h-5 text-[#12805c]" /> Canlı Stok & Harita Arama
             </h2>
-            <p className="text-xs text-[#5b6f82] mt-0.5">Aradığınız ürünü bulun, dükkanı arayın veya WhatsApp'tan yazışın.</p>
+            <p className="text-xs text-[#5b6f82] mt-0.5">Aradığınız ürünü bulun, dükkanı arayın veya WhatsApp&apos;tan yazışın.</p>
           </div>
 
           <div className="relative max-w-md w-full">
@@ -191,7 +238,7 @@ export default function HomePage() {
                   onClick={handleAskMerchants}
                   className="px-4 py-2.5 bg-[#f58220] hover:bg-[#d96b14] text-white text-xs font-bold rounded-xl transition-colors cursor-pointer inline-flex items-center gap-1.5"
                 >
-                  <Search className="w-4 h-4" /> Yakıştırma / Ürünü Esnafa Sor
+                  <Search className="w-4 h-4" /> Ürünü Esnafa Sor
                 </button>
                 {questionSent && (
                   <p className="text-xs font-bold text-[#12805c] flex items-center justify-center gap-1 mt-2">
