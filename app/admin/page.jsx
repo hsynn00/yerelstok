@@ -19,6 +19,15 @@ import {
 } from 'lucide-react';
 import { CAMPAIGN, totalMonths, formatTL } from '../../lib/campaign';
 import { REFERRAL, maskIban, formatDateTr } from '../../lib/referral';
+const TR_MAP = { ç: 'C', Ç: 'C', ğ: 'G', Ğ: 'G', ı: 'I', İ: 'I', ö: 'O', Ö: 'O', ş: 'S', Ş: 'S', ü: 'U', Ü: 'U' };
+
+// Kodu kaydederken: Türkçe harfleri çevir, büyüt, boşluk ve özel karakterleri sil
+function normalizePromoCode(value) {
+  return value
+    .replace(/[çÇğĞıİöÖşŞüÜ]/g, (ch) => TR_MAP[ch])
+    .toUpperCase()
+    .replace(/[^A-Z0-9_-]/g, '');
+}
 
 export default function AdminPage() {
   const [toastMsg, setToastMsg] = useState('');
@@ -87,15 +96,23 @@ export default function AdminPage() {
 
   const handleCreatePromo = (e) => {
     e.preventDefault();
+    const code = normalizePromoCode(newPromo.code);
     const maxUses = Number(newPromo.maxUses);
-    if (!newPromo.code || !newPromo.expiresAt || !Number.isInteger(maxUses) || maxUses < 1) {
-      triggerToast('Kod, kullanım limiti (en az 1) ve bitiş tarihi zorunlu.');
-      return;
+    if (!code || !newPromo.expiresAt || !Number.isInteger(maxUses) || maxUses < 1) {
+     triggerToast('Kod, kullanım limiti (en az 1) ve bitiş tarihi zorunlu.');
+     return;
     }
-    setPromoCodes([...promoCodes, { id: Date.now(), code: newPromo.code, discount: newPromo.discount, usedCount: 0, maxUses, expiresAt: newPromo.expiresAt }]);
-    setNewPromo({ code: '', discount: '%100 Ücretsiz Esnaf', maxUses: '10', expiresAt: '' });
-    triggerToast('Özel VIP indirim kodu oluşturuldu.');
-  };
+  if (promoCodes.some((pc) => pc.code === code)) {
+    triggerToast(`${code} kodu zaten var.`);
+    return;
+   }
+   setPromoCodes([
+    ...promoCodes,
+    { id: Date.now(), code, discount: newPromo.discount, usedCount: 0, maxUses, expiresAt: newPromo.expiresAt },
+   ]);
+   setNewPromo({ code: '', discount: '%100 Ücretsiz Esnaf', maxUses: '10', expiresAt: '' });
+   triggerToast(`${code} kodu oluşturuldu.`);
+ };
 
   const handleApproveShop = (id) => {
     const shop = pendingShops.find((s) => s.id === id);
@@ -417,10 +434,14 @@ export default function AdminPage() {
           <input
             type="text"
             required
-            placeholder="Adres (Örn: Bostancı Sanayi)"
-            value={botForm.address}
-            onChange={(e) => setBotForm({ ...botForm, address: e.target.value })}
-            className="p-2.5 bg-slate-50 border border-slate-200 rounded-xl outline-none"
+            placeholder="Kod (Örn: VIPESNAF100)"
+            value={newPromo.code}
+            onChange={(e) => setNewPromo({ ...newPromo, code: e.target.value })}
+            autoCapitalize="characters"
+            autoCorrect="off"
+            autoComplete="off"
+            spellCheck={false}
+            className="p-2.5 bg-slate-50 border border-slate-200 rounded-xl outline-none font-mono font-bold uppercase"
           />
           <div className="flex gap-2">
             <input
