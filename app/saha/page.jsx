@@ -147,6 +147,7 @@ export default function SahaPage() {
     if (previewUrl) URL.revokeObjectURL(previewUrl);
     setPhotoFile(file);
     setPreviewUrl(URL.createObjectURL(file));
+    e.target.value = '';
   };
 
   const submitVisit = async () => {
@@ -383,16 +384,25 @@ export default function SahaPage() {
                     <div className="space-y-1.5">
                       <p className="text-[11px] font-bold text-[#18314c]">1) Dükkan tabelasının fotoğrafı</p>
                       <p className="text-[10px] text-[#5b6f82]">Sadece tabela/dükkan cephesi. Lütfen kişilerin yüzünü çekmeyin.</p>
-                      <input
-                        type="file"
-                        accept="image/*"
-                        capture="environment"
-                        onChange={handlePhoto}
-                        className="block w-full text-[11px]"
-                      />
-                      {previewUrl && (
-                        <img src={previewUrl} alt="Ziyaret fotoğrafı önizleme" className="w-full max-w-[220px] rounded-lg border border-slate-200" />
-                      )}
+                      <div className={`space-y-2 p-3 rounded-xl border-2 border-dashed ${photoFile ? 'border-emerald-300 bg-emerald-50/50' : 'border-amber-300 bg-amber-50/50'}`}>
+                        <p className="text-[11px] font-bold text-[#18314c]">1) Dükkan tabelasının fotoğrafı (zorunlu)</p>
+                        <p className="text-[10px] text-[#5b6f82]">Sadece tabela/dükkan cephesi. Lütfen kişilerin yüzünü çekmeyin.</p>
+
+                        <label className="flex items-center justify-center gap-2 w-full py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold cursor-pointer">
+                          <Camera className="w-4 h-4" />
+                          {photoFile ? 'Fotoğrafı Değiştir' : 'Fotoğraf Çek / Seç'}
+                          <input type="file" accept="image/*" capture="environment" onChange={handlePhoto} className="hidden" />
+                        </label>
+
+                        {photoFile && (
+                          <p className="text-[11px] font-bold text-[#12805c] flex items-center gap-1">
+                            <CheckCircle2 className="w-3.5 h-3.5" /> Fotoğraf eklendi
+                          </p>
+                        )}
+                        {previewUrl && (
+                          <img src={previewUrl} alt="Ziyaret fotoğrafı önizleme" className="w-full max-w-[220px] rounded-lg border border-slate-200" />
+                        )}
+                      </div>
                     </div>
 
                     <div className="space-y-1.5">

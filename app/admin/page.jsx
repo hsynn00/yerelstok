@@ -96,25 +96,25 @@ export default function AdminPage() {
   };
 
   const handleCreatePromo = (e) => {
-  e.preventDefault();
-  const code = normalizePromoCode(promoCodeRef.current?.value || '');
-  const maxUses = Number(newPromo.maxUses);
-  if (!code || !newPromo.expiresAt || !Number.isInteger(maxUses) || maxUses < 1) {
-    triggerToast('Kod, kullanım limiti (en az 1) ve bitiş tarihi zorunlu.');
-    return;
-  }
+    e.preventDefault();
+    const code = normalizePromoCode(promoCodeRef.current?.value || '');
+    const maxUses = Number(newPromo.maxUses);
+    if (!code || !newPromo.expiresAt || !Number.isInteger(maxUses) || maxUses < 1) {
+     triggerToast('Kod, kullanım limiti (en az 1) ve bitiş tarihi zorunlu.');
+     return;
+    }
   if (promoCodes.some((pc) => pc.code === code)) {
     triggerToast(`${code} kodu zaten var.`);
     return;
-  }
-  setPromoCodes([
+   }
+   setPromoCodes([
     ...promoCodes,
     { id: Date.now(), code, discount: newPromo.discount, usedCount: 0, maxUses, expiresAt: newPromo.expiresAt },
-  ]);
-  setNewPromo({ code: '', discount: '%100 Ücretsiz Esnaf', maxUses: '10', expiresAt: '' });
-  if (promoCodeRef.current) promoCodeRef.current.value = '';
-  triggerToast(`${code} kodu oluşturuldu.`);
-};
+   ]);
+   setNewPromo({ code: '', discount: '%100 Ücretsiz Esnaf', maxUses: '10', expiresAt: '' });
+   if (promoCodeRef.current) promoCodeRef.current.value = '';
+   triggerToast(`${code} kodu oluşturuldu.`);
+ };
 
   const handleApproveShop = (id) => {
     const shop = pendingShops.find((s) => s.id === id);
