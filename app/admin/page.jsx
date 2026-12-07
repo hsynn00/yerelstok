@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import {
   ShieldCheck,
   CheckCircle2,
@@ -30,6 +30,7 @@ function normalizePromoCode(value) {
 }
 
 export default function AdminPage() {
+  const promoCodeRef = useRef(null);
   const [toastMsg, setToastMsg] = useState('');
 
   const triggerToast = (msg) => {
@@ -95,24 +96,25 @@ export default function AdminPage() {
   };
 
   const handleCreatePromo = (e) => {
-    e.preventDefault();
-    const code = normalizePromoCode(newPromo.code);
-    const maxUses = Number(newPromo.maxUses);
-    if (!code || !newPromo.expiresAt || !Number.isInteger(maxUses) || maxUses < 1) {
-     triggerToast('Kod, kullanım limiti (en az 1) ve bitiş tarihi zorunlu.');
-     return;
-    }
+  e.preventDefault();
+  const code = normalizePromoCode(promoCodeRef.current?.value || '');
+  const maxUses = Number(newPromo.maxUses);
+  if (!code || !newPromo.expiresAt || !Number.isInteger(maxUses) || maxUses < 1) {
+    triggerToast('Kod, kullanım limiti (en az 1) ve bitiş tarihi zorunlu.');
+    return;
+  }
   if (promoCodes.some((pc) => pc.code === code)) {
     triggerToast(`${code} kodu zaten var.`);
     return;
-   }
-   setPromoCodes([
+  }
+  setPromoCodes([
     ...promoCodes,
     { id: Date.now(), code, discount: newPromo.discount, usedCount: 0, maxUses, expiresAt: newPromo.expiresAt },
-   ]);
-   setNewPromo({ code: '', discount: '%100 Ücretsiz Esnaf', maxUses: '10', expiresAt: '' });
-   triggerToast(`${code} kodu oluşturuldu.`);
- };
+  ]);
+  setNewPromo({ code: '', discount: '%100 Ücretsiz Esnaf', maxUses: '10', expiresAt: '' });
+  if (promoCodeRef.current) promoCodeRef.current.value = '';
+  triggerToast(`${code} kodu oluşturuldu.`);
+};
 
   const handleApproveShop = (id) => {
     const shop = pendingShops.find((s) => s.id === id);
@@ -222,12 +224,15 @@ export default function AdminPage() {
 
         <form onSubmit={handleCreatePromo} className="grid sm:grid-cols-2 lg:grid-cols-5 gap-2 text-xs">
           <input
+            ref={promoCodeRef}
             type="text"
             required
             placeholder="Kod (Örn: VIPESNAF100)"
-            value={newPromo.code}
-            onChange={(e) => setNewPromo({ ...newPromo, code: e.target.value.toUpperCase() })}
-            className="p-2.5 bg-slate-50 border border-slate-200 rounded-xl outline-none font-mono font-bold"
+            defaultValue=""
+            autoCorrect="off"
+            autoComplete="off"
+            spellCheck={false}
+            className="p-2.5 bg-slate-50 border border-slate-200 rounded-xl outline-none font-mono font-bold uppercase"
           />
           <select
             value={newPromo.discount}

@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useState } from 'react';
 import {
   Gift,
@@ -270,6 +271,16 @@ export default function PrimPage() {
           </table>
         </div>
       </div>
+
+      <Link
+  href="/saha"
+  className="block bg-white p-4 rounded-2xl border border-[#dfe8f1] shadow-sm hover:border-[#12805c] transition-all"
+>
+  <p className="font-extrabold text-sm text-[#12355b]">Saha Rota Planı →</p>
+  <p className="text-xs text-[#5b6f82] mt-0.5">
+    Hangi esnafa kimin gittiğini görün, boş esnafı rezerve edin, ziyaretinizi kaydedin.
+  </p>
+</Link>
 
       {toastMsg && (
         <div className="fixed bottom-6 right-6 bg-[#12355b] text-white text-xs font-bold px-4 py-3 rounded-xl shadow-xl flex items-center gap-2 z-50">
